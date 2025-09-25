@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | Logo Maker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            margin: 0;
+        }
+
+        header {
+            background: #222;
+            color: #fff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+        }
+
+        nav a {
+            margin: 0 10px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #ff9800;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .logo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .logo-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .logo-card img {
+            width: 100%;
+            height: auto;
+            background-color: #eef2f7;
+        }
+
+        .logo-card-body {
+            padding: 1rem;
+        }
+
+        .logo-card-body h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+        }
+
+        .logo-card-body p {
+            margin: 0;
+            color: #777;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1><a href="/">Logo Maker</a></h1>
+        <%- include('partials/nav') %>
+    </header>
+    <main class="container">
+        <h2>My Saved Logos</h2>
+        <% if (logos.length> 0) { %>
+            <div class="logo-grid">
+                <% logos.forEach(logo=> { %>
+                    <div class="logo-card">
+                        <img src="<%= logo.logoData %>" alt="<%= logo.name %>">
+                        <div class="logo-card-body">
+                            <h3>
+                                <%= logo.name %>
+                            </h3>
+                            <p>Created on: <%= new Date(logo.createdAt).toLocaleDateString() %>
+                            </p>
+                            <a href="<%= logo.logoData %>" download="<%= logo.name %>.png"
+                                style="display: inline-block; margin-top: 1rem; padding: 6px 12px; background: #4e54c8; color: white; text-decoration: none; border-radius: 4px;">
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                    <% }) %>
+            </div>
+            <% } else { %>
+                <p>You haven't saved any logos yet. <a href="/editor">Go create one!</a></p>
+                <% } %>
+    </main>
+</body>
+
+</html>

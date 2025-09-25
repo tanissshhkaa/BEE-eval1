@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logo Editor | Logo Maker</title>
+  <style>
+    /* Global Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f5f7fa;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: #222;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 a {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+    }
+
+    nav a {
+      margin: 0 10px;
+      color: #fff;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: #ff9800;
+    }
+
+    /* Main Content */
+    .editor-container {
+      display: flex;
+      flex: 1;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      width: 250px;
+      background: #fff;
+      padding: 1rem;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .tool-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .tool-section h3 {
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+      color: #4e54c8;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 0.5rem;
+    }
+
+    .tool-btn {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      margin: 5px 0;
+      background: #f0f0f5;
+      border: none;
+      border-radius: 4px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tool-btn:hover {
+      background: #e0e0eb;
+    }
+
+    .color-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 10px 0;
+    }
+
+    .color-option {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .color-option.active {
+      border: 2px solid #333;
+    }
+
+    /* Canvas Area */
+    .canvas-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: #eef2f7;
+    }
+
+    #logo-canvas {
+      background: #fff;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .canvas-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .control-btn {
+      padding: 8px 15px;
+      background: #4e54c8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .control-btn:hover {
+      background: #3b40a4;
+    }
+
+    /* Properties Panel */
+    .properties-panel {
+      width: 250px;
+      background: #fff;
+      padding: 1rem;
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .property-group {
+      margin-bottom: 1rem;
+    }
+
+    .property-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .property-group input,
+    .property-group select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    footer {
+      background: #222;
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1><a href="/">Logo Maker</a></h1>
+    <%- include('partials/nav') %>
+  </header>
+
+  <div class="editor-container">
+    <div class="toolbar">
+      <div class="tool-section">
+        <h3>Shapes</h3>
+        <button class="tool-btn" data-tool="rectangle">Rectangle</button>
+        <button class="tool-btn" data-tool="circle">Circle</button>
+        <button class="tool-btn" data-tool="triangle">Triangle</button>
+        <button class="tool-btn" data-tool="line">Line</button>
+      </div>
+
+      <div class="tool-section">
+        <h3>Text</h3>
+        <button class="tool-btn" data-tool="add-text">Add Text</button>
+      </div>
+
+      <div class="tool-section">
+        <h3>Colors</h3>
+        <div class="color-picker">
+          <div class="color-option active" style="background: #4e54c8;" data-color="#4e54c8"></div>
+          <div class="color-option" style="background: #ff9800;" data-color="#ff9800"></div>
+          <div class="color-option" style="background: #e91e63;" data-color="#e91e63"></div>
+          <div class="color-option" style="background: #009688;" data-color="#009688"></div>
+          <div class="color-option" style="background: #3f51b5;" data-color="#3f51b5"></div>
+          <div class="color-option" style="background: #ff5722;" data-color="#ff5722"></div>
+          <div class="color-option" style="background: #000000;" data-color="#000000"></div>
+          <div class="color-option" style="background: #ffffff; border: 1px solid #ccc;" data-color="#ffffff"></div>
+        </div>
+        <input type="color" id="custom-color" value="#4e54c8" style="width: 100%; margin-top: 10px;">
+      </div>
+    </div>
+
+    <div class="canvas-area">
+      <canvas id="logo-canvas" width="500" height="400"></canvas>
+
+      <div style="margin-bottom: 1rem; text-align: center;">
+        <input type="text" id="logo-name" placeholder="Enter logo name..."
+          style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+      </div>
+      <div class="canvas-controls">
+        <button class="control-btn" id="save-btn">Save</button> <button class="control-btn"
+          id="clear-btn">Clear</button>
+        <button class="control-btn" id="undo-btn">Undo</button>
+        <button class="control-btn" id="redo-btn">Redo</button>
+        <button class="control-btn" id="download-btn">Download</button>
+      </div>
+    </div>
+
+    <div class="properties-panel">
+      <div class="property-group">
+        <h3>Properties</h3>
+        <div style="margin-bottom: 1rem;">
+          <input type="checkbox" id="fill-shape" name="fill-shape" checked>
+          <label for="fill-shape">Fill Shape</label>
+        </div>
+        <label for="bg-color">Background Color</label>
+        <input type="color" id="bg-color" value="#ffffff">
+
+        <label for="width-input">Width</label>
+        <input type="number" id="width-input" value="500" min="100" max="1000">
+
+        <label for="height-input">Height</label>
+        <input type="number" id="height-input" value="400" min="100" max="1000">
+      </div>
+
+      <div class="property-group">
+        <label for="font-family">Font Family</label>
+        <select id="font-family">
+          <option value="Arial">Arial</option>
+          <option value="Verdana">Verdana</option>
+          <option value="Helvetica">Helvetica</option>
+          <option value="Times New Roman">Times New Roman</option>
+          <option value="Courier New">Courier New</option>
+        </select>
+
+        <label for="font-size">Font Size</label>
+        <input type="range" id="font-size" min="10" max="100" value="24">
+      </div>
+
+      <div class="property-group">
+        <label for="opacity">Opacity</label>
+        <input type="range" id="opacity" min="0" max="100" value="100">
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Logo Maker | Built with Node.js & Express</p>
+  </footer>
+
+  <script>
+    // This script contains all the canvas drawing logic
+    document.addEventListener('DOMContentLoaded', function () {
+      const canvas = document.getElementById('logo-canvas');
+      const ctx = canvas.getContext('2d');
+      let isDrawing = false;
+      let lastX = 0;
+      let lastY = 0;
+      let currentTool = 'rectangle';
+      let currentColor = '#4e54c8';
+      let history = [];
+      let historyIndex = -1;
+      let canvasSnapshot = null;
+
+      // Set background
+      saveState();
+
+      // Tool selection
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentTool = btn.getAttribute('data-tool');
+          document.querySelectorAll('.tool-btn').forEach(b => b.style.background = '#f0f0f5');
+          btn.style.background = '#d0d0e0';
+        });
+      });
+
+      // Color selection
+      document.querySelectorAll('.color-option').forEach(option => {
+        option.addEventListener('click', () => {
+          currentColor = option.getAttribute('data-color');
+          document.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
+          option.classList.add('active');
+          document.getElementById('custom-color').value = currentColor;
+        });
+      });
+
+      document.getElementById('custom-color').addEventListener('input', (e) => {
+        currentColor = e.target.value;
+      });
+
+      // Canvas events
+      canvas.addEventListener('mousedown', startDrawing);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDrawing);
+      canvas.addEventListener('mouseout', stopDrawing);
+
+      // Control buttons
+      document.getElementById('clear-btn').addEventListener('click', clearCanvas);
+      document.getElementById('undo-btn').addEventListener('click', undo);
+      document.getElementById('redo-btn').addEventListener('click', redo);
+      document.getElementById('download-btn').addEventListener('click', downloadLogo);
+      document.getElementById('opacity').addEventListener('input', (e) => {
+        ctx.globalAlpha = e.target.value / 100; // Set canvas opacity (0.0 to 1.0)
+      });
+      document.getElementById('save-btn').addEventListener('click', saveLogo);
+
+      // Properties
+      document.getElementById('bg-color').addEventListener('input', (e) => {
+        canvas.style.backgroundColor = e.target.value;
+      });
+
+      async function saveLogo() {
+        const logoName = document.getElementById('logo-name').value.trim();
+        if (!logoName) {
+          alert('Please enter a name for your logo before saving.');
+          return;
+        }
+
+        // --- START OF NEW LOGIC ---
+        // Create a temporary canvas to merge the background and drawing
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        const tempCtx = tempCanvas.getContext('2d');
+
+        // Get the background color and draw it on the temp canvas
+        const bgColor = document.getElementById('bg-color').value;
+        tempCtx.fillStyle = bgColor;
+        tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+        // Draw the actual logo on top of the background
+        tempCtx.drawImage(canvas, 0, 0);
+
+        // Get the final image data FROM THE TEMPORARY CANVAS
+        const logoData = tempCanvas.toDataURL('image/png');
+        // --- END OF NEW LOGIC ---
+
+        try {
+          const res = await fetch('/api/logos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: logoName, logoData: logoData }) // Send the merged image data
+          });
+
+          if (res.ok) {
+            alert('Logo saved successfully!');
+          } else {
+            alert('Could not save logo. You might be logged out.');
+          }
+        } catch (err) {
+          console.error('Save failed:', err);
+          alert('An error occurred while saving.');
+        }
+      }
+
+      function startDrawing(e) {
+        isDrawing = true;
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+        // Save a snapshot of the canvas before we start drawing the preview
+        canvasSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      }
+
+      function draw(e) { // This function handles the live preview
+        if (!isDrawing) return;
+
+        ctx.putImageData(canvasSnapshot, 0, 0);
+
+        const previewOpacity = 0.4;
+        ctx.globalAlpha = previewOpacity;
+        const shouldFill = document.getElementById('fill-shape').checked;
+
+        if (currentTool === 'rectangle') {
+          const width = e.offsetX - lastX;
+          const height = e.offsetY - lastY;
+          shouldFill ? ctx.fillRect(lastX, lastY, width, height) : ctx.strokeRect(lastX, lastY, width, height);
+        } else if (currentTool === 'circle') {
+          const radius = Math.sqrt(Math.pow(e.offsetX - lastX, 2) + Math.pow(e.offsetY - lastY, 2));
+          ctx.beginPath();
+          ctx.arc(lastX, lastY, radius, 0, Math.PI * 2);
+          shouldFill ? ctx.fill() : ctx.stroke();
+        } else if (currentTool === 'triangle') {
+          ctx.beginPath();
+          ctx.moveTo(lastX + (e.offsetX - lastX) / 2, lastY);
+          ctx.lineTo(e.offsetX, e.offsetY);
+          ctx.lineTo(lastX, e.offsetY);
+          ctx.closePath();
+          shouldFill ? ctx.fill() : ctx.stroke();
+        } else if (currentTool === 'add-text') {
+          const width = e.offsetX - lastX;
+          const height = e.offsetY - lastY;
+          ctx.strokeRect(lastX, lastY, width, height);
+        } else if (currentTool === 'line') {
+          ctx.beginPath();
+          ctx.moveTo(lastX, lastY);
+          ctx.lineTo(e.offsetX, e.offsetY);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = document.getElementById('opacity').value / 100;
+      }
+
+      function wrapText(context, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+
+        for (let n = 0; n < words.length; n++) {
+          let testLine = line + words[n] + ' ';
+          let metrics = context.measureText(testLine);
+          let testWidth = metrics.width;
+          if (testWidth > maxWidth && n > 0) {
+            context.fillText(line, x, y);
+            line = words[n] + ' ';
+            y += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        context.fillText(line, x, y);
+      }
+
+      function stopDrawing(e) { // This function finalizes the shape
+        if (!isDrawing) return;
+        isDrawing = false;
+
+        ctx.putImageData(canvasSnapshot, 0, 0);
+
+        ctx.globalAlpha = document.getElementById('opacity').value / 100;
+        ctx.strokeStyle = currentColor;
+        ctx.fillStyle = currentColor;
+        const shouldFill = document.getElementById('fill-shape').checked;
+
+        if (currentTool === 'rectangle') {
+          const width = e.offsetX - lastX;
+          const height = e.offsetY - lastY;
+          shouldFill ? ctx.fillRect(lastX, lastY, width, height) : ctx.strokeRect(lastX, lastY, width, height);
+        } else if (currentTool === 'circle') {
+          const radius = Math.sqrt(Math.pow(e.offsetX - lastX, 2) + Math.pow(e.offsetY - lastY, 2));
+          ctx.beginPath();
+          ctx.arc(lastX, lastY, radius, 0, Math.PI * 2);
+          shouldFill ? ctx.fill() : ctx.stroke();
+        } else if (currentTool === 'triangle') {
+          ctx.beginPath();
+          ctx.moveTo(lastX + (e.offsetX - lastX) / 2, lastY);
+          ctx.lineTo(e.offsetX, e.offsetY);
+          ctx.lineTo(lastX, e.offsetY);
+          ctx.closePath();
+          shouldFill ? ctx.fill() : ctx.stroke();
+        } else if (currentTool === 'add-text') {
+          // Text logic remains the same
+          const text = prompt("Enter text:", "Your text here");
+          if (text) {
+            const width = e.offsetX - lastX;
+            const startX = Math.min(lastX, e.offsetX);
+            const startY = Math.min(lastY, e.offsetY);
+            const fontSize = parseInt(document.getElementById('font-size').value, 10);
+            ctx.font = `${fontSize}px ${document.getElementById('font-family').value}`;
+            wrapText(ctx, text, startX + 5, startY + fontSize, width - 10, fontSize);
+          }
+        } else if (currentTool === 'line') {
+          ctx.beginPath();
+          ctx.moveTo(lastX, lastY);
+          ctx.lineTo(e.offsetX, e.offsetY);
+          ctx.stroke();
+        }
+
+        canvasSnapshot = null;
+        saveState();
+      }
+
+      function drawLine(e) {
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+      }
+
+      function saveState() {
+        history = history.slice(0, historyIndex + 1);
+        history.push(canvas.toDataURL());
+        historyIndex++;
+      }
+
+      function undo() {
+        if (historyIndex <= 0) {
+          clearCanvas(false); // Go to blank state
+          historyIndex = 0;
+          return;
+        }
+        historyIndex--;
+        const img = new Image();
+        img.onload = function () {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+        };
+        img.src = history[historyIndex];
+      }
+
+      function redo() {
+        if (historyIndex >= history.length - 1) return;
+        historyIndex++;
+        const img = new Image();
+        img.onload = function () {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+        };
+        img.src = history[historyIndex];
+      }
+
+      function clearCanvas(save = true) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (save) {
+          saveState();
+        }
+      }
+
+      function downloadLogo() {
+        // 1. Create a temporary canvas in memory
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        const tempCtx = tempCanvas.getContext('2d');
+
+        // 2. Get the current background color from the color picker
+        const bgColor = document.getElementById('bg-color').value;
+
+        // 3. Draw the background color onto the temporary canvas
+        tempCtx.fillStyle = bgColor;
+        tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+        // 4. Draw your actual logo (from the visible canvas) on top of the background
+        tempCtx.drawImage(canvas, 0, 0);
+
+        // 5. Generate the download link from the temporary canvas
+        const link = document.createElement('a');
+        link.download = 'logo.png';
+        link.href = tempCanvas.toDataURL('image/png'); // Use the temp canvas for the image data
+        link.click();
+      }
+    });
+  </script>
+</body>
+
+</html>
